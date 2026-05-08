@@ -1,154 +1,279 @@
-# __NVIDIA_OSS__ Standard Repo Template
+# text2sql-active-learning
 
-This README file is from the NVIDIA_OSS standard repo template of [PLC-OSS-Template](https://github.com/NVIDIA-GitHub-Management/PLC-OSS-Template?tab=readme-ov-file). It provides a list of files in the PLC-OSS-Template and guidelines on how to use (clone and customize) them.
+**SHARP — Stratified Heteroscedastic Active Retrieval on a Partitioned Manifold**
 
-**Upon completing the customization for the project repo, the repo admin should replace this README template with the project specific README file.**
+Code for the paper *"Robust Active Learning for Few-Shot Example Selection in Text-to-SQL"* (Arash Pourhabib, NVIDIA, 2026).
 
-- Files (org-wide templates in the NVIDIA .github org repo; per-repo overrides allowed) in [PLC-OSS-Template](https://github.com/NVIDIA-GitHub-Management/PLC-OSS-Template?tab=readme-ov-file)
+## Overview
 
-   - Root 
-     - README.md skeleton (CTA + Quickstart + Support/Security/Governance links) 
-     - LICENSE (Apache 2.0 by default)
-        - For other licenses, see the [Confluence page](https://confluence.nvidia.com/pages/viewpage.action?pageId=788418816) for other licenses
-        - CLA.md file (delete if not using MIT or BSD licenses)
-     - CODE_OF_CONDUCT.md 
-     - SECURITY.md (vuln reporting path) 
-     - CONTRIBUTING.md (base; repo can add specifics)
-     - SUPPORT.md (Support levels/channels)
-     - GOVERNANCE.md (baseline; repo may extend)
-     - CITATION.md (for projects that need citation)
+SHARP addresses the problem of selecting which natural language queries to annotate with SQL in order to build a high-quality few-shot example bank for text-to-SQL systems. It formalizes the selection as a constrained experimental design problem over the low-dimensional intrinsic manifold of semantic query embeddings, with:
 
-   - .github/ 
-     - ISSUE_TEMPLATE/ (<https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository>)
-       - bug.yml, feature.yml, task.yml, config.yml 
-     - PULL_REQUEST_TEMPLATE.md (<https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository>)
-     - workflows/
-     - Note: workflow-templates/ for starter workflows should live in the org-level .github repo, not per-repo
+- **Heteroscedastic noise modeling** — σ²(x) estimated from LLM self-consistency; hard queries are down-weighted.
+- **Partition matroid constraints** — one annotated example per semantic cluster, enforcing diversity.
+- **Graceful misspecification** — the approximation guarantee degrades by an additive constant (not catastrophically) when the kernel is misspecified.
 
-   - Repo-specific (not org-template, maintained by the team)
-     - CODEOWNERS (place at .github/CODEOWNERS or repo root)
-     - CHANGELOG.md (or RELEASE.md) 
-     - ROADMAP.md 
-     - MAINTAINERS.md 
-     - NOTICE or THIRD_PARTY_NOTICES / THIRD_PARTY_LICENSES (dependency specific)
-     - Build/package files (CMake, pyproject, Dockerfile, etc.)
+## Repository Layout
 
-   - Recommended structure and hygiene
-     - docs/
-     - examples/
-     - tests/
-     - scripts/
-     - Container/dev env: Dockerfile, docker/, .devcontainer/ (optional)
-     - Build/package (language-specific):
-       - Python: pyproject.toml, setup.cfg/setup.py, requirements.txt, environment.yml
-       - C++: CMakeLists.txt, cmake/, vcpkg.json
-     - Repo hygiene: .gitignore, .gitattributes, .editorconfig, .pre-commit-config.yaml, .clang-format
-
-
-## Usage of [PLC-OSS-Template](https://github.com/NVIDIA-GitHub-Management/PLC-OSS-Template?tab=readme-ov-file) for NEW NVIDIA OSS repos
-
-1. Clone the [PLC-OSS-Template](https://github.com/NVIDIA-GitHub-Management/PLC-OSS-Template?tab=readme-ov-file)
-2. Find/replace all in the clone of `___PROJECT___` and `__PROJECT_NAME__` with the name of the specific project.
-3. Inspect all files to make sure all replacements work and update text as needed
-
-
-**What you can reuse immediately**
-- CODE_OF_CONDUCT.md
-- SECURITY.md
-- CONTRIBUTING.md (base)
-- .github/ISSUE_TEMPLATE/.yml (bug/feature/task + config.yml)
-- .github/PULL_REQUEST_TEMPLATE.md
-- Reusable workflows 
-
-**What you must customize per repo**
-- README.md: copy the skeleton and fill in product-specific details (Quickstart, Requirements, Usage, Support level, links)
-- LICENSE: check file is correct, update year, consult Confluence for alternatives https://confluence.nvidia.com/pages/viewpage.action?pageId=788418816, add CLA.md only if your license/process requires it
-- CODEOWNERS: replace <TEAM> with your GitHub team handle(s). Place at .github/CODEOWNERS (or repo root)
-- MAINTAINERS.md: list maintainers names/roles, escalation path
-- CHANGELOG.md (or RELEASE.md): track releases/changes
-- SUPPORT.md: Update for your project
-- ROADMAP.md (optional): upcoming milestones
-- NOTICE / THIRD_PARTY_NOTICES (if you ship third‑party content)
-- Build/package files (CMake/pyproject/Dockerfile/etc.), tests/, docs/, examples/, scripts/ as appropriate
-- Workflows: Edit if you need custom behavior 
-
-
-4. Change git origin to point to new repo and push
-5. Remove the line break below and everything above it
-
-## Usage for existing NVIDIA OSS repos
-
-1. Follow the steps above, but add the files to your existing repo and merge
-
-<!-- REMOVE THE LINE BELOW AND EVERYTHING ABOVE -->
------------------------------------------
-# [Project Title]
-One-sentence value proposition for users. Who is it for, and why it matters. 
-
-# Overview
-What the project does? Why the project is useful?
-Provide a brief overview, highlighting key features or problem-solving capabilities.
-
-# Getting Started
-Guide users on how they can get started with the project. This should include basic installation step, quick-start examples 
-```bash
-# Option A: Package manager (pip/conda/npm/etc.)
-<copy-paste install>
-
-# Option B: Container
-docker run <image> <args>
-
-# Verify (hello world)
-<one-liner or ~10-line example>
 ```
-# Requirements
-Include a list of pre-requisites. 
-- OS/Arch: <summary or link to full matrix>
-- Runtime/Compiler: <versions>
-- GPU/Drivers (if applicable): CUDA <ver>, driver <ver>, etc.
-
-# Usage
-```bash
-# Minimal runnable snippet (≤20 lines)
-<code>
+.
+├── pyproject.toml             # Package metadata + console scripts
+├── requirements.txt           # Pinned runtime dependencies
+├── example_config.json        # Template for domain configuration (--config flag)
+├── LICENSE                    # Apache 2.0
+├── README.md
+├── src/text2sql_active_learning/
+│   ├── __init__.py
+│   ├── run_experiment.py      # Main entry point — runs all experiments and produces paper figures
+│   ├── gp_active_learner.py   # GP regression + Algorithm 1 (Stratified Greedy Heteroscedastic MI)
+│   ├── embedding_kernel.py    # Kernel implementations (SE, Matérn, RFF)
+│   ├── sql_evaluator.py       # SQL semantic evaluation (Component Match, SemanticScore)
+│   ├── estimate_noise_prior.py# Pre-compute heteroscedastic noise priors via LLM self-consistency
+│   └── replot.py              # Regenerate figures from saved CSVs without re-running experiments
+└── tests/
+    └── test_smoke.py
 ```
-- More examples/tutorials: <link>
-- API reference: <link>
 
-# Performance (Optional)
-Summary of benchmarks; link to detailed results and hardware used.
+## Installation
 
-## Releases & Roadmap 
-- Releases/Changelog: <link>
-- (Optional) Next milestones or link to `ROADMAP.md`.
-  
-# Contribution Guidelines
-- Start here: `CONTRIBUTING.md`
-- Code of Conduct: `CODE_OF_CONDUCT.md`
-- Development quickstart (build/test):
+Editable install (recommended for development):
+
 ```bash
-<clone> && <deps> && <build/test>
+pip install -e .
 ```
-## Governance & Maintainers
-- Governance: `GOVERNANCE.md`
-- Maintainers: <team/handles>
-- Labeling/triage policy: <link>
 
-## Security
-- Vulnerability disclosure: `SECURITY.md`
-- Do not file public issues for security reports.
+This exposes three console scripts:
+
+| Console script                  | Module entry point                                    |
+|---------------------------------|-------------------------------------------------------|
+| `text2sql-run-experiment`       | `text2sql_active_learning.run_experiment:main`        |
+| `text2sql-estimate-noise-prior` | `text2sql_active_learning.estimate_noise_prior:main`  |
+| `text2sql-replot`               | `text2sql_active_learning.replot:main`                |
+
+You can also invoke modules directly:
+
+```bash
+python -m text2sql_active_learning.run_experiment --db milvus.db
+python -m text2sql_active_learning.replot
+```
+
+## Building Your Milvus Database
+
+The experiments require a [Milvus Lite](https://milvus.io/docs/milvus_lite.md) database (a local SQLite-backed `.db` file). **The database is not included in this repository** — you must build your own from your domain's annotated query corpus.
+
+### Required collection schema
+
+**SQL examples collection** (default name: `text2sql_examples`):
+
+| Field      | Type          | Description                                      |
+|------------|---------------|--------------------------------------------------|
+| `id`       | int64 (PK)    | Row identifier                                   |
+| `text`     | varchar       | Natural language question                        |
+| `sql`      | varchar       | Ground-truth SQL query                           |
+| `analysis` | varchar       | Domain/analysis-type label (used for clustering) |
+| `vector`   | float_vector  | Text embedding (e.g. d=2048)                     |
+
+**DDL collection** (optional, default name: `text2sql_ddl`):
+
+| Field | Type    | Description              |
+|-------|---------|--------------------------|
+| `ddl` | varchar | Table definition strings |
+
+### Example: populating the database
+
+```python
+from pymilvus import MilvusClient, DataType
+
+client = MilvusClient("milvus.db")
+
+# Create the SQL examples collection
+schema = client.create_schema(auto_id=False, enable_dynamic_field=False)
+schema.add_field("id",       DataType.INT64,        is_primary=True)
+schema.add_field("text",     DataType.VARCHAR,      max_length=2000)
+schema.add_field("sql",      DataType.VARCHAR,      max_length=4000)
+schema.add_field("analysis", DataType.VARCHAR,      max_length=200)
+schema.add_field("vector",   DataType.FLOAT_VECTOR, dim=2048)
+
+index_params = client.prepare_index_params()
+index_params.add_index("vector", metric_type="L2")
+
+client.create_collection("text2sql_examples", schema=schema, index_params=index_params)
+
+# Insert your annotated examples
+data = [
+    {"id": i, "text": q, "sql": s, "analysis": domain, "vector": embed(q)}
+    for i, (q, s, domain) in enumerate(your_corpus)
+]
+client.insert("text2sql_examples", data)
+```
+
+The embedding model used in the paper is `nvidia/llama-3.2-nv-embedqa-1b-v2` (d=2048), available via the [NVIDIA NIM API](https://build.nvidia.com/). Any sentence embedder works, as long as the `vector` dimension matches what you put in.
+
+## Domain Configuration
+
+By default, domains and test-set sizes are **auto-detected from your database**:
+
+- `seed_domain` — the domain with the most examples (natural cold-start bias).
+- `sim_test_sizes` — ~20% of each domain's examples, capped to [4, 10].
+- `llm_domains` — all domains found in the DB.
+- `llm_test_sizes` — same formula applied to LLM domains.
+
+To override any of these, create a JSON config file (use `example_config.json` as a template):
+
+```json
+{
+  "seed_domain": "my_domain",
+  "sim_test_sizes": {"my_domain": 10, "other_domain": 8},
+  "llm_domains": ["my_domain"],
+  "llm_test_sizes": {"my_domain": 10}
+}
+```
+
+All fields are optional — omit any field to fall back to auto-detection. Pass the file via `--config`:
+
+```bash
+text2sql-run-experiment --sim-only --db /path/to/milvus.db --config my_config.json
+text2sql-estimate-noise-prior --db /path/to/milvus.db --config my_config.json
+```
+
+## Running the Experiments
+
+All scripts accept `--db`, `--collection`, and `--ddl-collection` arguments. You can also set them via environment variables or a `.env` file in the working directory:
+
+```bash
+MILVUS_DB_PATH=/path/to/milvus.db
+MILVUS_COLLECTION=text2sql_examples
+MILVUS_DDL_COLLECTION=text2sql_ddl
+```
+
+### Retrieval simulation (fast, no LLM, ~2 min)
+
+Evaluates all four methods using oracle SemanticScore retrieval. No API key required.
+
+```bash
+text2sql-run-experiment --sim-only --db /path/to/milvus.db
+```
+
+### End-to-end LLM evaluation (~25 min)
+
+Requires an LLM API key. Set `NGC_API_KEY` for the NVIDIA API or `OPENAI_API_KEY` for OpenAI-compatible endpoints. Override the model and endpoint via environment variables:
+
+```bash
+export NGC_API_KEY=your_key
+export LLM_BASE_URL=https://integrate.api.nvidia.com/v1   # or your endpoint
+export LLM_MODEL=meta/llama-3.1-70b-instruct
+
+text2sql-run-experiment --llm-only --db /path/to/milvus.db
+```
+
+To run multiple seeds and tighten bootstrap confidence intervals:
+
+```bash
+text2sql-run-experiment --append --db /path/to/milvus.db  # adds a second run
+text2sql-run-experiment --append --db /path/to/milvus.db  # adds a third run, etc.
+```
+
+### Full pipeline
+
+```bash
+text2sql-run-experiment --db /path/to/milvus.db
+```
+
+### Realistic GP experiment (LLM-scored labels)
+
+```bash
+text2sql-run-experiment --realistic --db /path/to/milvus.db
+```
+
+### Regenerate figures from saved results
+
+```bash
+text2sql-replot
+```
+
+### Pre-compute heteroscedastic noise priors
+
+Run this before the main experiment to enable the full SHARP noise model. Takes ~750 LLM calls (default settings).
+
+```bash
+text2sql-estimate-noise-prior --db /path/to/milvus.db
+```
+
+## Output
+
+All results are written to `./results/` (relative to the working directory):
+
+| File                           | Description                                          |
+|--------------------------------|------------------------------------------------------|
+| `sim_results.csv`              | Per-round retrieval simulation metrics               |
+| `sim_efficiency.csv`           | Domain discovery efficiency summary                  |
+| `llm_results.csv`              | LLM end-to-end evaluation metrics                    |
+| `llm_per_query.json`           | Per-query scores for bootstrap confidence intervals  |
+| `gp_pred_results.csv`          | GP prediction RMSE/MSE on held-out pool              |
+| `realistic_results.csv`        | Realistic GP experiment (LLM-scored labels)          |
+| `noise_prior.json`             | Pre-computed heteroscedastic noise priors            |
+| `learning_curves_sim.png`      | Domain coverage + non-seed domain score              |
+| `efficiency_sim.png`           | Bar chart: labels to reach 6/7 domain coverage       |
+| `learning_curves_llm.png`      | 4-panel LLM evaluation curves                        |
+| `gp_pred_sim.png`              | GP prediction RMSE/MSE curves                        |
+| `learning_curves_realistic.png`| Realistic GP experiment learning curves              |
+
+## Methods
+
+| Method key    | Display name          | Description                                          |
+|---------------|-----------------------|------------------------------------------------------|
+| `random`      | Random                | Uniform random sampling from pool                    |
+| `uncertainty` | Uncertainty Sampling  | Logistic regression on binarized labels              |
+| `threshold`   | Dist-to-Threshold     | Greedy max-min-distance (space-filling baseline)     |
+| `proposed`    | SHARP                 | Algorithm 1: Stratified Greedy Heteroscedastic MI    |
+
+All methods use:
+- The same system prompt: *"You are a SQL generation assistant. Given few-shot question/SQL examples and a new question, output only the SQL query."*
+- The same K=5 nearest-neighbor retrieval at evaluation time.
+
+## Key Hyperparameters
+
+| Parameter        | Value | Description                                    |
+|------------------|-------|------------------------------------------------|
+| `SEED_SIZE`      | 5     | Initial labeled examples (single domain)       |
+| `BATCH_SIZE`     | 5     | Examples added per active learning round       |
+| `N_ROUNDS`       | 9     | Rounds → 50 total labeled examples             |
+| `K_RETRIEVAL`    | 5     | Nearest neighbors retrieved per test query     |
+| `PCA_COMPONENTS` | 30    | Manifold projection dimension (d_I ≈ 18)       |
+| `GP_NOISE_VAR`   | 0.05  | Base GP observation noise                      |
+| `NOISE_MIN`      | 0.03  | Minimum heteroscedastic noise σ²(x)            |
+
+## Tests
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+The shipped tests are smoke tests for the kernel math. End-to-end tests require a Milvus database, so they are not bundled here.
+
+## Citation
+
+```bibtex
+@article{pourhabib2026sharp,
+  title   = {Robust Active Learning for Few-Shot Example Selection in Text-to-SQL},
+  author  = {Pourhabib, Arash},
+  year    = {2026},
+  note    = {NVIDIA}
+}
+```
+
+## Contributing
+
+Contributions are welcome. For substantive changes, please open an issue first to discuss the proposal. Run `pytest` and verify that `pip install -e .` succeeds before submitting a pull request.
 
 ## Support
-- Level: <Experimental | Maintained | Stable>
-- How to get help: Issues/Discussions/<channel link>
-- Response expectations (if any).
 
-# Community
-Provide the channel for community communications.
+**Support level: Experimental / research code.** This repository is published as a reference implementation accompanying the paper. Issues and pull requests will be reviewed on a best-effort basis; there is no SLA for response times. For questions about the algorithm or the paper, please open a GitHub issue.
 
-# References
-Provide a list of related references
+## Security
 
-# License
-This project is licensed under the [NAME HERE] License - see the LICENSE.md file for details
-- License: <link>
+Please **do not** file public GitHub issues for security reports. See [SECURITY.md](SECURITY.md) for NVIDIA's vulnerability disclosure process.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
