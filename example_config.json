@@ -1,0 +1,19 @@
+{
+  "_comment": "Domain configuration for run_experiment.py and estimate_noise_prior.py. All fields are optional — omit any field to auto-detect it from the database.",
+
+  "seed_domain": "domain_a",
+
+  "sim_test_sizes": {
+    "domain_a": 10,
+    "domain_b": 10,
+    "domain_c":  8,
+    "domain_d":  8
+  },
+
+  "llm_domains": ["domain_a", "domain_b"],
+
+  "llm_test_sizes": {
+    "domain_a": 10,
+    "domain_b": 10
+  }
+}

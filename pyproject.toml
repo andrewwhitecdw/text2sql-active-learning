@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text2sql-active-learning"
+version = "0.1.0"
+description = "SHARP: Robust active learning for few-shot example selection in text-to-SQL"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Arash Pourhabib" },
+]
+keywords = [
+    "active-learning",
+    "text-to-sql",
+    "gaussian-processes",
+    "few-shot-learning",
+    "llm",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "setuptools<80",
+    "numpy>=2.0",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "sqlglot>=23.0",
+    "pymilvus[milvus_lite]>=2.4",
+    "openai>=1.0",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+text2sql-run-experiment = "text2sql_active_learning.run_experiment:main"
+text2sql-estimate-noise-prior = "text2sql_active_learning.estimate_noise_prior:main"
+text2sql-replot = "text2sql_active_learning.replot:main"
+
+[project.urls]
+Homepage = "https://github.com/NVIDIA/text2sql-active-learning"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
