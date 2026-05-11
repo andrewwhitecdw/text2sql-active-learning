@@ -264,7 +264,7 @@ The shipped tests are smoke tests for the kernel math. End-to-end tests require 
 
 ## Contributing
 
-Contributions are welcome. For substantive changes, please open an issue first to discuss the proposal. Run `pytest` and verify that `pip install -e .` succeeds before submitting a pull request.
+This project is currently not accepting contributions.
 
 ## Support
 
@@ -276,4 +276,4 @@ Please **do not** file public GitHub issues for security reports. See [SECURITY.
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE).
+Apache License 2.0 — see [LICENSE](LICENSE). Third-party dependency licenses are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
