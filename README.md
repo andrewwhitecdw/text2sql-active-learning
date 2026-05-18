@@ -264,7 +264,7 @@ The shipped tests are smoke tests for the kernel math. End-to-end tests require 
 
 ## Contributing
 
-This project is currently not accepting contributions.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support
 
