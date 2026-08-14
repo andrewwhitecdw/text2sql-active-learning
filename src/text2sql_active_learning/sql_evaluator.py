@@ -266,10 +266,10 @@ def compute_component_match(
     # --- SELECT ---
     expr_result  = _column_coverage(predicted_sql, ground_truth_sql, ignore_aliases=True)
     alias_result = _column_coverage(predicted_sql, ground_truth_sql, ignore_aliases=False)
-    cm, pred_cols, gt_cols, covered, gt_set = (
+    coverage_ratio, pred_cols, gt_cols, covered, gt_set = (
         alias_result if alias_result[0] >= expr_result[0] else expr_result
     )
-    select_match = (cm == 1.0)
+    select_match = (coverage_ratio == 1.0)
 
     # --- FROM ---
     pred_tables = extract_tables(predicted_sql)
