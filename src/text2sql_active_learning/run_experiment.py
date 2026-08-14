@@ -141,6 +141,9 @@ def configure_domains(rows: list[dict], config_path: str | None = None) -> None:
     """
     global SEED_DOMAIN, SIM_TEST_SIZES, LLM_DOMAINS, LLM_TEST_SIZES, TEST_SIZES
 
+    if not rows:
+        raise ValueError("configure_domains() requires at least one row")
+
     from collections import Counter
     domain_counts = Counter(r["analysis"] for r in rows)
     all_domains   = sorted(domain_counts.keys())
