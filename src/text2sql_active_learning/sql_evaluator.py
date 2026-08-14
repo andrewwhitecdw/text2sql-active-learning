@@ -40,6 +40,13 @@ def _parse_sql(sql_query: str, dialect: str = SQL_DIALECT):
         return None
 
 
+def _parse_with_tsql_fallback(sql_query: str):
+    parsed = _parse_sql(sql_query)
+    if parsed is None and "[" in sql_query:
+        parsed = _parse_sql(sql_query, dialect="tsql")
+    return parsed
+
+
 def extract_tables(sql_query: str, case_sensitive: bool = False) -> set[str]:
     """
     Extract real table names from a SQL query, excluding CTE-defined names.
@@ -49,9 +56,7 @@ def extract_tables(sql_query: str, case_sensitive: bool = False) -> set[str]:
     the same underlying tables.
     """
     tables: set[str] = set()
-    parsed = _parse_sql(sql_query)
-    if parsed is None and "[" in sql_query:
-        parsed = _parse_sql(sql_query, dialect="tsql")
+    parsed = _parse_with_tsql_fallback(sql_query)
     if parsed is None:
         return tables
 
@@ -84,9 +89,7 @@ def _extract_select_columns(
     for simple columns.
     """
     columns: list[str] = []
-    parsed = _parse_sql(sql_query)
-    if parsed is None and "[" in sql_query:
-        parsed = _parse_sql(sql_query, dialect="tsql")
+    parsed = _parse_with_tsql_fallback(sql_query)
     if parsed is None:
         return columns
 
@@ -242,7 +245,7 @@ def compute_component_match(
     Each component is scored independently:
       - select  : set-match on SELECT column names (best of alias strategies,
                   same logic as compute_metrics)
-      - from    : exact set-match on real table names (CTE-aware)
+      - from    : exact set-match on real table names (CTE-aware, with T-SQL bracket fallback)
       - groupby : exact set-match on GROUP BY column names
       - orderby : exact set-match on ORDER BY column names (direction ignored)
       - having  : exact string match after whitespace normalisation (conservative)
@@ -260,8 +263,8 @@ def compute_component_match(
       component_score: float  — mean of the six binary matches
       details        : dict   — raw extracted values for inspection
     """
-    pred_parsed = _parse_sql(predicted_sql)
-    gt_parsed   = _parse_sql(ground_truth_sql)
+    pred_parsed = _parse_with_tsql_fallback(predicted_sql)
+    gt_parsed   = _parse_with_tsql_fallback(ground_truth_sql)
 
     # --- SELECT ---
     expr_result  = _column_coverage(predicted_sql, ground_truth_sql, ignore_aliases=True)
