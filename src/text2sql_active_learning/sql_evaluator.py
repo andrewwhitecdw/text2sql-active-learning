@@ -196,7 +196,10 @@ def semantic_score(predicted_sql: str, ground_truth_sql: str) -> float:
     It rewards correct table selection with a 0.3 baseline and penalizes
     wrong-table predictions more severely than column mismatches.
     """
-    return compute_component_match(predicted_sql, ground_truth_sql)["component_score"]
+    table_match, column_coverage, _ = compute_metrics(predicted_sql, ground_truth_sql)
+    if table_match:
+        return 0.3 + 0.7 * column_coverage
+    return 0.2 * column_coverage
 
 
 # ---------------------------------------------------------------------------
