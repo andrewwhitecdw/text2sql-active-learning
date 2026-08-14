@@ -20,6 +20,22 @@ from numpy.typing import NDArray
 # Base kernel implementations (operate on embedding vectors, not raw questions)
 # ---------------------------------------------------------------------------
 
+def _squared_distances(
+    X: NDArray[np.float64],
+    X2: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Pairwise squared Euclidean distances between rows of X and X2.
+
+    The result is clipped at zero to avoid tiny negative values caused by
+    floating-point round-off.
+    """
+    sq_dists = (
+        np.sum(X**2, axis=1, keepdims=True)
+        + np.sum(X2**2, axis=1)
+        - 2.0 * X @ X2.T
+    )
+    return np.maximum(sq_dists, 0.0)
+
 class IsotropicSEKernel:
     """
     Squared-exponential (RBF) kernel with a single length scale.
@@ -50,12 +66,7 @@ class IsotropicSEKernel:
     ) -> NDArray[np.float64]:
         if X2 is None:
             X2 = X
-        sq_dists = (
-            np.sum(X**2, axis=1, keepdims=True)
-            + np.sum(X2**2, axis=1)
-            - 2.0 * X @ X2.T
-        )
-        sq_dists = np.maximum(sq_dists, 0.0)
+        sq_dists = _squared_distances(X, X2)
         return self.output_scale * np.exp(-sq_dists / (2.0 * self.length_scale**2))
 
     def diag(self, X: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -85,12 +96,8 @@ class MaternKernel:
     ) -> NDArray[np.float64]:
         if X2 is None:
             X2 = X
-        sq_dists = (
-            np.sum(X**2, axis=1, keepdims=True)
-            + np.sum(X2**2, axis=1)
-            - 2.0 * X @ X2.T
-        )
-        r = np.sqrt(np.maximum(sq_dists, 0.0)) / self.length_scale
+        sq_dists = _squared_distances(X, X2)
+        r = np.sqrt(sq_dists) / self.length_scale
 
         if self.nu == 0.5:
             K = self.output_scale * np.exp(-r)
