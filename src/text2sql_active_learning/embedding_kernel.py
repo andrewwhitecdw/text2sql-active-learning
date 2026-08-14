@@ -40,6 +40,10 @@ class IsotropicSEKernel:
     """
 
     def __init__(self, length_scale: float = 1.0, output_scale: float = 1.0):
+        if length_scale <= 0:
+            raise ValueError("length_scale must be positive")
+        if output_scale <= 0:
+            raise ValueError("output_scale must be positive")
         self.length_scale = length_scale
         self.output_scale = output_scale
 
@@ -73,7 +77,12 @@ class MaternKernel:
         output_scale: float = 1.0,
         nu: float = 1.5,
     ):
-        assert nu in (0.5, 1.5, 2.5), "nu must be 0.5, 1.5, or 2.5"
+        if length_scale <= 0:
+            raise ValueError("length_scale must be positive")
+        if output_scale <= 0:
+            raise ValueError("output_scale must be positive")
+        if nu not in (0.5, 1.5, 2.5):
+            raise ValueError("nu must be 0.5, 1.5, or 2.5")
         self.length_scale = length_scale
         self.output_scale = output_scale
         self.nu = nu
@@ -128,6 +137,12 @@ class RFFKernel:
         output_scale: float = 1.0,
         random_state: int = 42,
     ):
+        if not isinstance(n_components, int) or n_components <= 0:
+            raise ValueError("n_components must be a positive integer")
+        if length_scale <= 0:
+            raise ValueError("length_scale must be positive")
+        if output_scale <= 0:
+            raise ValueError("output_scale must be positive")
         self.n_components = n_components
         self.length_scale = length_scale
         self.output_scale = output_scale
