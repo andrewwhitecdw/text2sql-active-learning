@@ -213,7 +213,22 @@ def algorithm1_matroid_mi(
     selected : list[int]
         Indices (into pool) of the K selected points, one per cluster.
     """
+    if np.ndim(pool_noise) != 1:
+        raise ValueError("pool_noise must be a one-dimensional array")
     m = len(pool_noise)
+
+    if np.ndim(sigma_cc) != 2 or sigma_cc.shape[0] != sigma_cc.shape[1]:
+        raise ValueError("sigma_cc must be a square matrix")
+    if sigma_cc.shape[0] != m:
+        raise ValueError(
+            f"sigma_cc shape {sigma_cc.shape} does not match pool size {m}"
+        )
+    if np.ndim(cluster_labels) != 1 or len(cluster_labels) != m:
+        raise ValueError(
+            "cluster_labels must be a one-dimensional array of length len(pool_noise)"
+        )
+    if K <= 0:
+        raise ValueError("K must be a positive integer")
 
     # Build cluster -> pool indices map
     clusters: dict[int, list[int]] = {}
