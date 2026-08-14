@@ -478,6 +478,8 @@ def acquire_uncertainty(
 def acquire_threshold(
     pool_vectors: NDArray, labeled_vectors: NDArray, batch: int,
 ) -> list[int]:
+    if len(labeled_vectors) == 0:
+        return list(range(min(batch, len(pool_vectors))))
     sq = (
         np.sum(pool_vectors ** 2, axis=1, keepdims=True)
         + np.sum(labeled_vectors ** 2, axis=1)
