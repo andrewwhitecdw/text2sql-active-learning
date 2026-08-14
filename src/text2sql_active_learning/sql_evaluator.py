@@ -98,16 +98,12 @@ def _extract_select_columns(
         if isinstance(expression, exp.Star):
             columns.append("*")
         elif isinstance(expression, exp.Alias):
-            if ignore_aliases:
-                if isinstance(expression.this, exp.Column):
-                    col_name = expression.this.name
-                else:
-                    col_name = str(expression.this)
+            if isinstance(expression.this, exp.Column):
+                col_name = expression.this.name
+            elif ignore_aliases:
+                col_name = str(expression.this)
             else:
-                if isinstance(expression.this, exp.Column):
-                    col_name = expression.this.name
-                else:
-                    col_name = expression.alias
+                col_name = expression.alias
         elif isinstance(expression, exp.Column):
             col_name = expression.name
         else:
